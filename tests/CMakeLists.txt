@@ -20,3 +20,15 @@ add_executable(cordpp_permissions_tests test_permissions.cpp)
 target_link_libraries(cordpp_permissions_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
 set_target_properties(cordpp_permissions_tests PROPERTIES FOLDER "tests")
 catch_discover_tests(cordpp_permissions_tests)
+
+# M1 Intents flag enum — RED until include/cordpp/Intents.h satisfies the contract.
+add_executable(cordpp_intents_tests test_intents.cpp)
+target_link_libraries(cordpp_intents_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
+set_target_properties(cordpp_intents_tests PROPERTIES FOLDER "tests")
+catch_discover_tests(cordpp_intents_tests)
+
+# M1 MessageFlags flag enum — RED until include/cordpp/MessageFlags.h satisfies the contract.
+add_executable(cordpp_messageflags_tests test_messageflags.cpp)
+target_link_libraries(cordpp_messageflags_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
+set_target_properties(cordpp_messageflags_tests PROPERTIES FOLDER "tests")
+catch_discover_tests(cordpp_messageflags_tests)
