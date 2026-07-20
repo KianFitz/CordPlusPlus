@@ -1,0 +1,158 @@
+# CordPlusPlus — Task List
+
+Legend: [ ] todo   [~] in progress   [x] done
+Each task has a concrete "done when" so progress is measurable.
+
+===============================================================================
+M0 — SCAFFOLD
+===============================================================================
+[x] Top-level CMakeLists         done when: project() + options + subdirs configure
+[x] src/ library target          done when: cordpp.lib builds
+[x] Generated version.hpp        done when: version_string == CMake project version
+[x] CMakePresets (msvc)          done when: `cmake --preset msvc` succeeds
+[x] Example target               done when: ping_bot.exe runs, prints version
+[x] Test target + ctest          done when: `ctest --preset msvc` = 1/1 passed
+[x] .gitignore + README roadmap  done when: files present
+[ ] git init + first commit      done when: `git log` shows one commit, build/ ignored
+[ ] CI workflow (optional)       done when: a fresh checkout configures+builds+tests
+
+===============================================================================
+M1 — DOMAIN MODEL & JSON  (pure, no I/O — fully unit-testable)
+===============================================================================
+Snowflake
+[ ] Snowflake strong type        done when: constructs from uint64 + from string
+[ ] Snowflake timestamp()        done when: unit test decodes a known id to its UTC time
+[ ] Snowflake ordering/hash      done when: usable as flat_map key; test sorts a vector
+
+Flag enums
+[ ] Permissions enum (u64)       done when: all Discord permission bits named
+[ ] Intents enum                 done when: all gateway intents named
+[ ] Bitflag operators            done when: |, &, ~, has() compile as constexpr; static_assert tests
+[ ] MessageFlags / other bitsets done when: each defined enum has a passing round-trip test
+
+Three-state field
+[ ] Choose absent/null/value type done when: a documented type distinguishes all 3 states
+[ ] Round-trip test for it        done when: absent, null, and value each survive parse->serialize
+
+Entities (repeat pattern per type)
+[ ] User struct + fields         done when: parses sample User JSON from Discord docs
+[ ] Guild struct + fields        done when: parses sample Guild JSON
+[ ] Channel struct + fields      done when: parses sample Channel JSON (all channel types)
+[ ] Message struct + fields      done when: parses sample Message JSON incl. embeds/attachments
+[ ] Member / Role structs        done when: each parses its sample JSON
+[ ] Interaction struct           done when: parses a slash-command interaction payload
+
+JSON layer
+[ ] Add glaze via vcpkg          done when: vcpkg.json lists glaze, configure resolves it
+[ ] JSON seam header             done when: one place declares parse<T>/serialize<T>
+[ ] parse<T> returns expected    done when: malformed JSON yields error, not throw/crash
+[ ] Serialize round-trip test    done when: entity -> JSON -> entity is equal for each type
+[ ] Enum key mapping             done when: enum fields map to correct JSON int/string
+
+Error type
+[ ] discord_error type           done when: carries code + message + source category
+[ ] expected<T,discord_error>    done when: aliased and used by parse<T>
+
+M1 exit criteria
+[ ] All entity round-trip tests green (ctest count grows, 0 failures)
+
+===============================================================================
+M2 — REST CLIENT  (async, HTTPS)
+===============================================================================
+Deps & transport seam
+[ ] Add asio + openssl (vcpkg)   done when: both resolve; a trivial resolver test links
+[ ] task<T> / awaitable alias    done when: a hello coroutine compiles and co_awaits a timer
+[ ] Transport interface          done when: open/read/write/close declared as awaitables
+[ ] TLS connect to discord.com   done when: coroutine completes a verified TLS handshake
+
+HTTP
+[ ] Build request line + headers done when: raw GET assembled from method/path/headers
+[ ] Send + read status line      done when: GET /api/v10/gateway returns 200 + JSON body
+[ ] Parse response headers        done when: header map extracted; content-length respected
+[ ] Chunked transfer decode      done when: a chunked response body reassembles correctly
+[ ] Auth header (Bot token)      done when: an authed GET /users/@me returns your bot user
+
+Rate limiting
+[ ] Bucket key derivation        done when: route+major-param maps to a bucket id (unit test)
+[ ] Parse X-RateLimit-* headers  done when: remaining/reset/limit extracted from a real response
+[ ] Pre-request bucket wait      done when: request suspends until reset when remaining==0
+[ ] 429 handling + Retry-After   done when: a forced 429 retries after the delay, then succeeds
+[ ] Global rate-limit handling   done when: global 429 pauses all buckets
+
+First real calls
+[ ] create_message()             done when: a message actually posts to a test channel
+[ ] get_channel()/get_user()     done when: each returns a parsed entity
+[ ] Backoff on 5xx               done when: simulated 500 retries with exponential backoff+jitter
+
+M2 exit criteria
+[ ] A minimal program posts a message using only the REST client
+
+===============================================================================
+M3 — GATEWAY  (WebSocket, real-time events)
+===============================================================================
+WebSocket transport
+[ ] Upgrade handshake            done when: server returns 101 + valid Sec-WebSocket-Accept
+[ ] Frame encode (masked)        done when: a text frame round-trips against a WS echo server
+[ ] Frame decode (all lengths)   done when: 7-bit, 16-bit, 64-bit length payloads decode
+[ ] Ping/pong + close handshake  done when: responds to ping; closes cleanly with code
+[ ] WSS (TLS) connection         done when: connects to Discord gateway wss URL
+
+Gateway protocol
+[ ] Receive Hello                done when: heartbeat_interval extracted from op 10
+[ ] Heartbeat loop               done when: sends op 1 on interval; logs op 11 ACKs
+[ ] Zombie detection             done when: missing ACK triggers reconnect
+[ ] IDENTIFY                     done when: receives READY; session_id + resume url stored
+[ ] Sequence tracking            done when: latest `s` stored for heartbeat + resume
+[ ] Dispatch decode              done when: op 0 events decode to {t, d}; unknown t ignored
+[ ] MESSAGE_CREATE -> entity     done when: incoming message decodes to Message struct
+[ ] zlib-stream inflate          done when: compressed gateway stream decompresses correctly
+[ ] RESUME                       done when: forced disconnect resumes without full re-identify
+[ ] Reconnect state machine      done when: close codes routed to resume vs re-identify vs fatal
+[ ] Backoff on reconnect         done when: repeated failures back off with jitter
+
+M3 exit criteria
+[ ] Bot logs in, stays alive >5 min through a heartbeat cycle, prints incoming messages
+
+===============================================================================
+M4 — ERGONOMICS  (events, cache, commands)
+===============================================================================
+Event API
+[ ] Handler registry             done when: register a fn for event T; it fires on dispatch
+[ ] move_only_function handlers  done when: a capturing, non-copyable handler registers+fires
+[ ] Multiple handlers per event  done when: two handlers both fire in order
+
+Cache
+[ ] Guild/channel/user cache     done when: GUILD_CREATE populates cache; lookup by id works
+[ ] Invalidation on delete       done when: *_DELETE events remove the entry
+[ ] Cache-first lookups          done when: get_channel hits cache before REST (test proves it)
+
+Commands
+[ ] Prefix parser                done when: "!ping arg" splits to name + args (unit test)
+[ ] Command registry + dispatch  done when: "!ping" invokes the ping handler
+[ ] Arg binding (tuple)          done when: a 2-arg command binds string+int from message
+[ ] Concept-constrained signature done when: an invalid handler signature fails to compile clearly
+[ ] Register a slash command     done when: a global slash command appears in Discord
+[ ] Handle interaction + respond done when: slash command replies within the ACK deadline
+[ ] Deferred response            done when: a slow command defers then edits the reply
+
+M4 exit criteria
+[ ] "!ping" (prefix) AND "/ping" (slash) both reply on a live server
+
+===============================================================================
+M5 — SCALE & EXTRAS
+===============================================================================
+[ ] Logging facade               done when: levels + a swappable sink; no raw prints in lib
+[ ] Sharding: shard count calc    done when: /gateway/bot recommended shards read+used
+[ ] Multiple shard connections    done when: N gateways run concurrently, events tagged by shard
+[ ] Graceful shutdown             done when: Ctrl+C closes all sockets, cancels coroutines cleanly
+[ ] Install/export CMake package  done when: another project uses find_package(cordpp)
+[ ] Voice (optional module)       done when: connects voice, plays a short Opus clip
+[ ] Docs pass                     done when: each public header has a usage example
+
+===============================================================================
+CROSS-CUTTING (do continuously)
+===============================================================================
+[ ] Keep tests green              done when: ctest stays 0-failures on every commit
+[ ] No leaks under async          done when: a lifetime/leak check passes on a full run
+[ ] One error model, consistent   done when: audit shows expected vs exceptions used per policy
+[ ] Transport seam stays clean    done when: REST + Gateway share the same transport interface

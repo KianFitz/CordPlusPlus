@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "cordplusplus",
+  "version": "0.1.0",
+  "description": "A modern C++26 Discord bot library",
+  "dependencies": [],
+  "$comment": "Dependencies are intentionally empty so the scaffold builds with zero fetches. They get added per subsystem as the roadmap in README.md progresses (e.g. asio, openssl, glaze, zlib, catch2)."
+}
