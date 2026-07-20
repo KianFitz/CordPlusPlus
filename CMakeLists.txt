@@ -1,6 +1,31 @@
 cmake_minimum_required(VERSION 3.28)
 
 # ---------------------------------------------------------------------------
+# Dependency toolchain (vcpkg)
+#
+# MUST run before project(). This makes a bare Configure — e.g. from cmake-gui
+# with the "Visual Studio 18 2026" generator — pick up vcpkg automatically, so
+# find_package() (Catch2, and later asio/openssl/glaze/...) resolves from vcpkg
+# instead of any stray system-wide install. A CMakePreset or an explicit
+# -DCMAKE_TOOLCHAIN_FILE still takes precedence: the guard only fills the value
+# in when it is otherwise unset.
+#
+# NOTE: a toolchain can only be chosen on a *fresh* cache. If you already
+# configured build/ without vcpkg, delete that cache (cmake-gui: File > Delete
+# Cache) and Configure again — CMake ignores toolchain changes on an existing
+# cache.
+# ---------------------------------------------------------------------------
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE AND NOT DEFINED ENV{CMAKE_TOOLCHAIN_FILE})
+    if(DEFINED ENV{VCPKG_ROOT} AND EXISTS "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
+        set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+            CACHE STRING "Vcpkg toolchain file")
+    elseif(EXISTS "C:/Program Files/Microsoft Visual Studio/18/Community/VC/vcpkg/scripts/buildsystems/vcpkg.cmake")
+        set(CMAKE_TOOLCHAIN_FILE "C:/Program Files/Microsoft Visual Studio/18/Community/VC/vcpkg/scripts/buildsystems/vcpkg.cmake"
+            CACHE STRING "Vcpkg toolchain file")
+    endif()
+endif()
+
+# ---------------------------------------------------------------------------
 # CordPlusPlus — a modern C++26 Discord bot library
 # ---------------------------------------------------------------------------
 project(CordPlusPlus

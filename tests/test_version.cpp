@@ -1,13 +1,9 @@
 #include <cordpp/cordpp.hpp>
 
-#include <cassert>
-#include <print>
+#include <catch2/catch_test_macros.hpp>
 
-int main() {
-    assert(cordpp::library_version() == cordpp::version_string);
-    assert(cordpp::version_major == 0);
-    static_assert(!cordpp::version_string.empty());
-
-    std::println("all tests passed (v{})", cordpp::library_version());
-    return 0;
+TEST_CASE("library version is reported", "[version]") {
+    CHECK(cordpp::library_version() == cordpp::version_string);
+    CHECK(cordpp::version_major == 0);
+    STATIC_REQUIRE(!cordpp::version_string.empty());
 }
