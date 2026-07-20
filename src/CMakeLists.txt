@@ -19,6 +19,8 @@ target_sources(cordpp
             BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/../include"
             FILES
                 "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/cordpp.hpp"
+		"${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/Snowflake.h"
+		"${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Common.h"
     PUBLIC
         FILE_SET cordpp_generated TYPE HEADERS
             BASE_DIRS "${CMAKE_CURRENT_BINARY_DIR}/generated"

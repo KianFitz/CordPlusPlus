@@ -20,9 +20,9 @@ M0 — SCAFFOLD
 M1 — DOMAIN MODEL & JSON  (pure, no I/O — fully unit-testable)
 ===============================================================================
 Snowflake
-[ ] Snowflake strong type        done when: constructs from uint64 + from string
-[ ] Snowflake timestamp()        done when: unit test decodes a known id to its UTC time
-[ ] Snowflake ordering/hash      done when: usable as flat_map key; test sorts a vector
+[x] Snowflake strong type        done when: constructs from uint64 + from string
+[x] Snowflake timestamp()        done when: unit test decodes a known id to its UTC time
+[x] Snowflake ordering/hash      done when: usable as flat_map key; test sorts a vector
 
 Flag enums
 [ ] Permissions enum (u64)       done when: all Discord permission bits named
