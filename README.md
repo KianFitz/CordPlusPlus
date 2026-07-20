@@ -121,6 +121,9 @@ Sharding, sane logging, optional **voice** module, hardening + docs.
 
 ---
 
+> **See also:** [`CPP_FEATURES.md`](CPP_FEATURES.md) — a per-subsystem guide to
+> which C++ features to use, where they pay off, and the gotcha for each.
+
 ## How C++26 earns its place here
 
 This library is a good showcase for C++26 because a bot is I/O-bound, async, and

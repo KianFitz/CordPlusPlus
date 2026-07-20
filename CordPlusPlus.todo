@@ -13,8 +13,8 @@ M0 — SCAFFOLD
 [x] Example target               done when: ping_bot.exe runs, prints version
 [x] Test target + ctest          done when: `ctest --preset msvc` = 1/1 passed
 [x] .gitignore + README roadmap  done when: files present
-[ ] git init + first commit      done when: `git log` shows one commit, build/ ignored
-[ ] CI workflow (optional)       done when: a fresh checkout configures+builds+tests
+[x] git init + first commit      done when: `git log` shows one commit, build/ ignored
+[-] CI workflow (deferred)       decision: use local `/code-review` for now; revisit GitHub Action if repo goes public
 
 ===============================================================================
 M1 — DOMAIN MODEL & JSON  (pure, no I/O — fully unit-testable)
