@@ -3,6 +3,9 @@
   "name": "cordplusplus",
   "version": "0.1.0",
   "description": "A modern C++26 Discord bot library",
-  "dependencies": [],
-  "$comment": "Dependencies are intentionally empty so the scaffold builds with zero fetches. They get added per subsystem as the roadmap in README.md progresses (e.g. asio, openssl, glaze, zlib, catch2)."
+  "dependencies": [
+    "catch2"
+  ],
+  "$comment": "More deps get added per subsystem as the roadmap in README.md progresses (e.g. asio, openssl, glaze, zlib).",
+  "builtin-baseline": "a51bb4d1434e6d0927ff79db8033bed8522b85df"
 }
