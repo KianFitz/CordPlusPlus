@@ -14,3 +14,9 @@ add_executable(cordpp_snowflake_tests test_snowflake.cpp)
 target_link_libraries(cordpp_snowflake_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
 set_target_properties(cordpp_snowflake_tests PROPERTIES FOLDER "tests")
 catch_discover_tests(cordpp_snowflake_tests)
+
+# M1 Permissions flag enum — RED until include/cordpp/Permissions.h satisfies the contract.
+add_executable(cordpp_permissions_tests test_permissions.cpp)
+target_link_libraries(cordpp_permissions_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
+set_target_properties(cordpp_permissions_tests PROPERTIES FOLDER "tests")
+catch_discover_tests(cordpp_permissions_tests)
