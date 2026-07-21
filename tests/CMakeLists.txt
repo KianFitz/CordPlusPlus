@@ -32,3 +32,9 @@ add_executable(cordpp_messageflags_tests test_messageflags.cpp)
 target_link_libraries(cordpp_messageflags_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
 set_target_properties(cordpp_messageflags_tests PROPERTIES FOLDER "tests")
 catch_discover_tests(cordpp_messageflags_tests)
+
+# M1 JsonField three-state field — RED until include/cordpp/JsonField.h satisfies the contract.
+add_executable(cordpp_jsonfield_tests test_jsonfield.cpp)
+target_link_libraries(cordpp_jsonfield_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
+set_target_properties(cordpp_jsonfield_tests PROPERTIES FOLDER "tests")
+catch_discover_tests(cordpp_jsonfield_tests)

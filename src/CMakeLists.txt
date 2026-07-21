@@ -23,6 +23,7 @@ target_sources(cordpp
 		"${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Common.h"
         "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Permissions.h"
         "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/FlagUtils.h"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonField.h"
 
     PUBLIC
         FILE_SET cordpp_generated TYPE HEADERS
