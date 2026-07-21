@@ -45,3 +45,10 @@ add_executable(cordpp_user_tests test_user.cpp)
 target_link_libraries(cordpp_user_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
 set_target_properties(cordpp_user_tests PROPERTIES FOLDER "tests")
 catch_discover_tests(cordpp_user_tests)
+
+# M1 Role entity — RED until include/cordpp/Entities/Role.h and
+# include/cordpp/JsonParsers/Role.h satisfy the contract.
+add_executable(cordpp_role_tests test_role.cpp)
+target_link_libraries(cordpp_role_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
+set_target_properties(cordpp_role_tests PROPERTIES FOLDER "tests")
+catch_discover_tests(cordpp_role_tests)

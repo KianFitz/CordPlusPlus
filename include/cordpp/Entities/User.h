@@ -2,7 +2,8 @@
 #define CORDPP_USER_H
 
 #include "Snowflake.h"
-#include <glaze/glaze.hpp>
+#include <optional>
+#include <string>
 
 namespace cordpp 
 {

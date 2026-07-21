@@ -31,8 +31,11 @@ set(cordpp_public_headers
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Json.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/Snowflake.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/User.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/Role.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/Snowflake.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/Role.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/User.h")
+
 
 set(cordpp_generated_headers
     "${CMAKE_CURRENT_BINARY_DIR}/generated/cordpp/version.hpp")
