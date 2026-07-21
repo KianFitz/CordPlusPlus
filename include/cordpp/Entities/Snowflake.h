@@ -41,7 +41,7 @@ namespace cordpp
             m_internalId(snowflake) {};
 
         [[nodiscard]]
-        explicit constexpr Snowflake() : m_internalId(0) {};
+        constexpr Snowflake() : m_internalId(0) {};
 
         friend auto operator<=>(const Snowflake&, const Snowflake&) = default;
 

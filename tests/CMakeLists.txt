@@ -38,3 +38,10 @@ add_executable(cordpp_jsonfield_tests test_jsonfield.cpp)
 target_link_libraries(cordpp_jsonfield_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
 set_target_properties(cordpp_jsonfield_tests PROPERTIES FOLDER "tests")
 catch_discover_tests(cordpp_jsonfield_tests)
+
+# M1 User entity + JSON seam — RED until include/cordpp/Json.h and
+# include/cordpp/Entities/User.h satisfy the contract.
+add_executable(cordpp_user_tests test_user.cpp)
+target_link_libraries(cordpp_user_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
+set_target_properties(cordpp_user_tests PROPERTIES FOLDER "tests")
+catch_discover_tests(cordpp_user_tests)

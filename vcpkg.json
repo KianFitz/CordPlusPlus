@@ -4,8 +4,9 @@
   "version": "0.1.0",
   "description": "A modern C++26 Discord bot library",
   "dependencies": [
-    "catch2"
+    "catch2",
+    "glaze"
   ],
-  "$comment": "More deps get added per subsystem as the roadmap in README.md progresses (e.g. asio, openssl, glaze, zlib).",
+  "$comment": "More deps get added per subsystem as the roadmap in README.md progresses (e.g. asio, openssl, zlib).",
   "builtin-baseline": "a51bb4d1434e6d0927ff79db8033bed8522b85df"
 }
