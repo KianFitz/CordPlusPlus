@@ -59,3 +59,11 @@ add_executable(cordpp_task_tests test_task.cpp)
 target_link_libraries(cordpp_task_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
 set_target_properties(cordpp_task_tests PROPERTIES FOLDER "tests")
 catch_discover_tests(cordpp_task_tests)
+
+# M2 async spine, rung 2+3 — RED until include/cordpp/Rest/Gateway.h defines
+# cordpp::GatewayInfo + cordpp::Task<GatewayInfo> cordpp::get_gateway().
+# The live case is gated on CORDPP_RUN_NETWORK_TESTS (see test_gateway.cpp).
+add_executable(cordpp_gateway_tests test_gateway.cpp)
+target_link_libraries(cordpp_gateway_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
+set_target_properties(cordpp_gateway_tests PROPERTIES FOLDER "tests")
+catch_discover_tests(cordpp_gateway_tests)

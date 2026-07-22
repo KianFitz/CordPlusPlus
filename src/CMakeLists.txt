@@ -42,9 +42,13 @@ set(cordpp_public_headers
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/Snowflake.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/User.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/Role.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/GatewayInfo.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/Snowflake.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/Role.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/User.h")
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/User.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/GatewayInfo.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Rest/Gateway.h"
+        )
 
 
 set(cordpp_generated_headers
@@ -76,6 +80,16 @@ target_compile_definitions(cordpp PUBLIC ASIO_STANDALONE)
 if(WIN32)
     target_compile_definitions(cordpp PUBLIC _WIN32_WINNT=0x0A00)
 endif()
+
+# CA trust bundle (Mozilla roots, from curl's caextract: https://curl.se/ca/).
+# OpenSSL on Windows ships no usable default trust store, so the TLS transport
+# must load these roots explicitly (SSL context's load_verify_file). Exposed as
+# an absolute-path string macro CORDPP_CACERT_FILE so the transport code doesn't
+# hardcode a path. NOTE: this points into the source tree — a dev-time
+# convenience. A real install should ship resources/cacert.pem alongside the
+# binary and resolve it relative to the executable (or #embed it); revisit then.
+target_compile_definitions(cordpp PUBLIC
+    CORDPP_CACERT_FILE="${CMAKE_CURRENT_SOURCE_DIR}/../resources/cacert.pem")
 
 # Mirror the on-disk folder layout in IDE project trees (Visual Studio filters,
 # Xcode groups). TREE roots at include/ so a header at

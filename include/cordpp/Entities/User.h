@@ -21,6 +21,4 @@ namespace cordpp
     };
 }
 
-
-
 #endif
