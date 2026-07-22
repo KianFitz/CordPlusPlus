@@ -2,23 +2,24 @@
 #define CORDPP_REST_GATEWAY_H
 
 #include <string>
+#include <stdexcept>
+#include <cctype>
 #include <cordpp/Async/Task.h>
-#include <asio/io_service.hpp>
 #include <asio/ip/tcp.hpp>
 #include <asio/connect.hpp>
 #include <asio/streambuf.hpp>
 #include <asio/ip/basic_resolver_results.hpp>
 #include <asio/write.hpp>
+#include <asio/read.hpp>
 #include <asio/read_until.hpp>
+#include <asio/completion_condition.hpp>
 #include <istream>
 #include <cordpp/Common.h>
 #include <ostream>
-#include <iostream>
 #include <cordpp/Json.h>
 #include <asio/ssl/stream.hpp>
 #include <asio/ssl/host_name_verification.hpp>
 #include <cordpp/JsonParsers/GatewayInfo.h>
-#include <utility>
 #include <asio/ip/basic_resolver.hpp>
 #include <asio/use_awaitable.hpp>
 
@@ -27,7 +28,6 @@ namespace cordpp {
 
     [[nodiscard]] inline Task<GatewayInfo> get_gateway()
     {
-        std::string url;
         std::string host = "discord.com";
         std::string endpointPath = "/api/v10/gateway";
 
@@ -37,7 +37,6 @@ namespace cordpp {
         auto results = co_await tcpResolver.async_resolve(host, "443", asio::use_awaitable);
 
         asio::ssl::context ssl_ctx(asio::ssl::context::tls);
-        ssl_ctx.set_default_verify_paths();
 
         asio::ssl::stream<asio::ip::tcp::socket> sslSocket(executor, ssl_ctx);
         co_await asio::async_connect(sslSocket.next_layer(), results.begin(), results.end(), asio::use_awaitable);
@@ -46,7 +45,7 @@ namespace cordpp {
 
         if (!SSL_set_tlsext_host_name(sslSocket.native_handle(), host.c_str()))
         {
-            // Error
+            throw std::runtime_error("get_gateway: failed to set TLS SNI hostname");
         }
 
         ssl_ctx.load_verify_file(CORDPP_CACERT_FILE);
@@ -78,25 +77,61 @@ namespace cordpp {
         std::getline(response_stream, status_message);
         if (!response_stream || http_version.substr(0, 5) != "HTTP/")
         {
-            // What to do in a failure?
+            throw std::runtime_error("get_gateway: malformed HTTP status line");
         }
         if (status_code != 200)
         {
-            // Same question
+            throw std::runtime_error("get_gateway: unexpected HTTP status " +
+                                     std::to_string(status_code));
         }
 
+        // Read through the end of the header block, then pull Content-Length out
+        // of it so we know exactly how many body bytes to read. Discord serves
+        // this endpoint with Content-Length; chunked transfer-encoding is a
+        // separate, not-yet-implemented path (see CordPlusPlus.todo).
         co_await asio::async_read_until(sslSocket, responseBuf, "\r\n\r\n", asio::use_awaitable);
 
+        std::size_t contentLength = 0;
+        bool haveContentLength = false;
         std::string header;
         while (std::getline(response_stream, header) && header != "\r")
         {
-            // Process headers if we need to
+            if (!header.empty() && header.back() == '\r')
+                header.pop_back();
+
+            const std::size_t colon = header.find(':');
+            if (colon == std::string::npos)
+                continue;
+
+            std::string name = header.substr(0, colon);
+            for (char& c : name)
+                c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+
+            if (name == "content-length")
+            {
+                contentLength = static_cast<std::size_t>(std::stoul(header.substr(colon + 1)));
+                haveContentLength = true;
+            }
         }
 
-        std::string json;
-        response_stream >> json;
+        if (!haveContentLength)
+            throw std::runtime_error("get_gateway: response missing Content-Length");
 
-        co_return parse<GatewayInfo>(json).value();
+        // async_read_until may have already buffered part (or all) of the body;
+        // read only the remaining bytes needed to reach Content-Length, then take
+        // exactly that many bytes as the JSON payload.
+        if (contentLength > responseBuf.size())
+            co_await asio::async_read(sslSocket, responseBuf,
+                asio::transfer_exactly(contentLength - responseBuf.size()), asio::use_awaitable);
+
+        std::string json(contentLength, '\0');
+        response_stream.read(json.data(), static_cast<std::streamsize>(contentLength));
+
+        auto result = parse<GatewayInfo>(json);
+        if (!result)
+            throw std::runtime_error("get_gateway: failed to parse response body: " + result.error());
+
+        co_return std::move(result).value();
     }
 }
 #endif
