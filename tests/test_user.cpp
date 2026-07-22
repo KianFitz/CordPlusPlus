@@ -27,7 +27,7 @@
 //     // Parse JSON text into a T. On malformed JSON, or a shape that does not
 //     // match T, RETURN an error — never throw, never crash. The error type is
 //     // a plain message string for now (it will be upgraded to `discord_error`
-//     // when the error-type task lands; the seam is the only thing that changes).
+//     // when the error-type Task lands; the seam is the only thing that changes).
 //     template <typename T>
 //     std::expected<T, std::string> parse(std::string_view json);
 //

@@ -52,3 +52,10 @@ add_executable(cordpp_role_tests test_role.cpp)
 target_link_libraries(cordpp_role_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
 set_target_properties(cordpp_role_tests PROPERTIES FOLDER "tests")
 catch_discover_tests(cordpp_role_tests)
+
+# M2 async spine, rung 1 — RED until include/cordpp/Async/Task.h defines
+# cordpp::Task<T> + cordpp::sync_wait.
+add_executable(cordpp_task_tests test_task.cpp)
+target_link_libraries(cordpp_task_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
+set_target_properties(cordpp_task_tests PROPERTIES FOLDER "tests")
+catch_discover_tests(cordpp_task_tests)

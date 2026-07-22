@@ -14,6 +14,15 @@ configure_file(
 # compile-time dependency of anything that includes it.
 find_package(glaze CONFIG REQUIRED)
 
+# asio (standalone, header-only) — the async spine. The Task<T> / awaitable seam
+# (include/cordpp/...) is a header, so asio is a PUBLIC compile-time dependency of
+# anything that includes it, exactly like glaze.
+# OpenSSL — TLS for the REST + gateway transports. PUBLIC for now because the
+# coroutine transport lives largely in headers; tighten to PRIVATE later if the
+# TLS implementation moves fully into .cpp.
+find_package(asio CONFIG REQUIRED)
+find_package(OpenSSL REQUIRED)
+
 add_library(cordpp)
 add_library(cordpp::cordpp ALIAS cordpp)
 
@@ -29,6 +38,7 @@ set(cordpp_public_headers
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/MessageFlags.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonField.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Json.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Async/Task.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/Snowflake.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/User.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Entities/Role.h"
@@ -52,7 +62,20 @@ target_sources(cordpp
             BASE_DIRS "${CMAKE_CURRENT_BINARY_DIR}/generated"
             FILES ${cordpp_generated_headers})
 
-target_link_libraries(cordpp PUBLIC glaze::glaze)
+target_link_libraries(cordpp
+    PUBLIC
+        glaze::glaze
+        asio::asio
+        OpenSSL::SSL
+        OpenSSL::Crypto)
+
+# Asio on Windows/MSVC: silence the Winsock version warning by pinning the target
+# Windows version, and keep std chrono/coroutines happy. ASIO_STANDALONE makes the
+# intent explicit even though the vcpkg asio port is already standalone.
+target_compile_definitions(cordpp PUBLIC ASIO_STANDALONE)
+if(WIN32)
+    target_compile_definitions(cordpp PUBLIC _WIN32_WINNT=0x0A00)
+endif()
 
 # Mirror the on-disk folder layout in IDE project trees (Visual Studio filters,
 # Xcode groups). TREE roots at include/ so a header at
