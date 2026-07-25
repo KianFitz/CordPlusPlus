@@ -48,6 +48,8 @@ set(cordpp_public_headers
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/User.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/JsonParsers/GatewayInfo.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Rest/Gateway.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/WebSocket/WebSocketClient.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include/cordpp/Gateway/GatewayClient.h"
         )
 
 
@@ -57,6 +59,8 @@ set(cordpp_generated_headers
 target_sources(cordpp
     PRIVATE
         version.cpp
+        "${CMAKE_CURRENT_SOURCE_DIR}/../src/Gateway/GatewayClient.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../src/WebSocket/WebSocketClient.cpp"
     PUBLIC
         FILE_SET cordpp_headers TYPE HEADERS
             BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/../include"

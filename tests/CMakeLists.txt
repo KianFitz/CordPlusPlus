@@ -67,3 +67,11 @@ add_executable(cordpp_gateway_tests test_gateway.cpp)
 target_link_libraries(cordpp_gateway_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
 set_target_properties(cordpp_gateway_tests PROPERTIES FOLDER "tests")
 catch_discover_tests(cordpp_gateway_tests)
+
+# M3 gateway, rung 1 — RED until include/cordpp/Gateway/GatewayClient.h defines
+# cordpp::Hello + cordpp::GatewayClient (ctor(url) + Task<Hello> Connect()).
+# The live case is gated on CORDPP_RUN_NETWORK_TESTS (see test_gateway_ws.cpp).
+add_executable(cordpp_gateway_ws_tests test_gateway_ws.cpp)
+target_link_libraries(cordpp_gateway_ws_tests PRIVATE cordpp::cordpp Catch2::Catch2WithMain)
+set_target_properties(cordpp_gateway_ws_tests PROPERTIES FOLDER "tests")
+catch_discover_tests(cordpp_gateway_ws_tests)
