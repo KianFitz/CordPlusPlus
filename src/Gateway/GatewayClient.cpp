@@ -1,6 +1,10 @@
 #include <cordpp/Gateway/GatewayClient.h>
 
-#include <utility> // std::move
+#include <future>
+#include <stdexcept>
+#include <utility>
+#include <asio/co_spawn.hpp>
+#include <asio/use_future.hpp>
 
 namespace cordpp
 {
@@ -9,13 +13,28 @@ namespace cordpp
     {
     }
 
-    Task<Hello> GatewayClient::Connect()
+    Hello GatewayClient::Connect()
     {
-        // TODO(you): the real thing —
+        std::future<Hello> result = asio::co_spawn(m_ctx, ConnectAsync(), asio::use_future);
+        m_ctx.run();
+        return result.get();
+    }
+
+    Task<Hello> GatewayClient::ConnectAsync()
+    {
         co_await m_ws.Connect(m_url + "/?v=10&encoding=json");
         const std::string frame = co_await m_ws.ReadMessage();
-        //   parse the op-10 Hello out of the envelope's `d` object and
-        //   co_return it (heartbeat_interval = d.heartbeat_interval, ms).
-        co_return Hello{ std::chrono::milliseconds::zero() };
+
+        auto const& payload = parse<Payload>(frame);
+        if (payload.has_value())
+        {
+            auto const& hello = parse<Hello>(payload.value().d.str);
+            if (hello.has_value())
+                co_return hello.value();
+            else
+                throw std::runtime_error(hello.error());
+        }
+        else
+            throw std::runtime_error(payload.error());
     }
 }

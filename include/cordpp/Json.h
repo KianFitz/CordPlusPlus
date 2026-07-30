@@ -11,11 +11,11 @@ namespace cordpp
     template <typename T>
     [[nodiscard]] std::expected<T, std::string> parse(std::string_view json)
     {
-        auto result = glz::read_json<T>(json);
-        if (result)
-            return std::move(result.value());
-
-        return std::unexpected(glz::format_error(result.error(), json));
+        constexpr glz::opts opts{ .error_on_unknown_keys = false };
+        T value{};
+        if (const glz::error_ctx ec = glz::read<opts>(value, json))
+            return std::unexpected(glz::format_error(ec, json));
+        return value;
     }
 
     template <typename T>

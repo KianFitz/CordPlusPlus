@@ -6,7 +6,7 @@ namespace cordpp
     {
         auto const& executor = co_await asio::this_coro::executor;
 
-        const std::size_t queryPos = url.find('/?');
+        const std::size_t queryPos = url.find("/?");
         if (queryPos == std::string::npos)
             co_return;
 
@@ -14,8 +14,9 @@ namespace cordpp
         if (endOfProtocol == std::string::npos)
             co_return;
 
-        std::string host = url.substr(endOfProtocol + 3, (url.length() - queryPos - 1));
-        std::string endpointPath = url.substr(queryPos-1);
+        const std::size_t hostStart = endOfProtocol + 3;
+        std::string host = url.substr(hostStart, queryPos - hostStart);
+        std::string endpointPath = url.substr(queryPos);
 
         // Resolve IP Address over DNS
         asio::ip::tcp::resolver tcpResolver(executor);
@@ -75,7 +76,13 @@ namespace cordpp
                 std::to_string(status_code));
         }
 
-        co_await asio::async_read_until(m_socket.value(), responseBuf, "\r\n\r\n", asio::use_awaitable);
+        std::string response;
+        char c;
+        while (response.size() < 4 || response.compare(response.size() - 4, 4, "\r\n\r\n") != 0)
+        {
+            co_await asio::async_read(m_socket.value(), asio::buffer(&c, 1), asio::use_awaitable);
+            response.push_back(c);
+        }
 
         co_return;
     }
@@ -94,15 +101,6 @@ namespace cordpp
         bool mask = header[1] & 0x80;
         uint8 length = header[1] & 0x7F;
         uint64 extendedLength = 0;
-
-        //if (length <= 125)
-        //{
-
-        //    if (mask)
-        //        co_await ReadMask();
-
-        //    
-        //}
 
         if (length <= 125)
         {

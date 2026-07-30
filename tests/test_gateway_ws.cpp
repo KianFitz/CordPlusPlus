@@ -61,16 +61,19 @@
 //   class GatewayClient {
 //   public:
 //       explicit GatewayClient(std::string url);
-//       [[nodiscard]] Task<Hello> Connect();
+//       [[nodiscard]] Hello Connect();
 //   };
 //
 //     Construct with the wss:// URL from get_gateway(). Connect() opens the
 //     WebSocket to that gateway (adding `?v=10&encoding=json`), reads the
-//     initial op-10 Hello, and returns it. Driven from an ordinary caller via
-//     cordpp::sync_wait, exactly like any other Task<T>. The client owns its
-//     socket, so it stays alive after Connect() returns for the heartbeat/read
-//     rungs to come. Throws on failure (same throwing policy as the REST rung);
-//     the expected<T, discord_error> upgrade remains a later slice.
+//     initial op-10 Hello, and returns it. It is a BLOCKING call — no sync_wait
+//     at the call site. Unlike the one-shot REST helpers (which are Task<T>s a
+//     caller drives with sync_wait), the gateway connection is persistent: the
+//     client owns its socket AND the io_context that socket runs on, so it
+//     drives that context itself. The socket stays alive after Connect() returns
+//     for the heartbeat/read rungs to come. Throws on failure (same throwing
+//     policy as the REST rung); the expected<T, discord_error> upgrade remains a
+//     later slice.
 //
 // Behaviour this test pins:
 //   - after connecting, hello.heartbeat_interval is a positive duration
@@ -111,7 +114,7 @@ TEST_CASE("Gateway WS: connect and receive a Hello with a positive heartbeat int
     const cordpp::GatewayInfo info = cordpp::sync_wait(cordpp::get_gateway());
 
     cordpp::GatewayClient client(info.Url);
-    const cordpp::Hello hello = cordpp::sync_wait(client.Connect());
+    const cordpp::Hello hello = client.Connect(); // blocking; drives its own io_context
 
     INFO("heartbeat_interval ms: " << hello.heartbeat_interval.count());
     CHECK(hello.heartbeat_interval > std::chrono::milliseconds::zero());
@@ -121,7 +124,7 @@ TEST_CASE("Gateway WS: connect and receive a Hello with a positive heartbeat int
 
 TEST_CASE("Gateway WS: not implemented yet", "[GatewayWS][integration][async]") {
     FAIL("create include/cordpp/Gateway/GatewayClient.h defining cordpp::Hello and "
-         "cordpp::GatewayClient (constructed with the wss url; Task<Hello> Connect()) "
+         "cordpp::GatewayClient (constructed with the wss url; Hello Connect()) "
          "to satisfy the contract at the top of this file");
 }
 
