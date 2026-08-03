@@ -1,0 +1,97 @@
+[
+    {
+        "Id":  "commit-wip",
+        "Title":  "Commit whatever is currently dirty",
+        "Detail":  "Small, honest commit message. A clean working tree is a checkpoint you can be brave from.",
+        "Rarity":  "Common",
+        "Minutes":  5,
+        "Tags":  [
+                     "meta"
+                 ],
+        "Repeatable":  true,
+        "Done":  false
+    },
+    {
+        "Id":  "todo-catchup",
+        "Title":  "Tick off everything M1 and M2 in CordPlusPlus.todo",
+        "Detail":  "The todo still shows Snowflake as the only done work. Permissions, Intents, MessageFlags, JsonField, User, Role, glaze, asio+openssl, task<T>, TLS connect, GET /gateway and now Receive Hello are all shipped. Mark them and feel the progress bar move.",
+        "Rarity":  "Common",
+        "Minutes":  8,
+        "Tags":  [
+                     "meta"
+                 ],
+        "Done":  false
+    },
+    {
+        "Id":  "suite-green",
+        "Title":  "Run .\\test.ps1 and get the whole suite back to green",
+        "Detail":  "Plain run, no 2>&1 piping. Whatever is red, fix or note. A green suite is the cheapest possible win.",
+        "Rarity":  "Uncommon",
+        "Minutes":  10,
+        "Tags":  [
+                     "build"
+                 ],
+        "Repeatable":  true,
+        "Done":  false
+    },
+    {
+        "Id":  "ping-bot-live",
+        "Title":  "Make ping_bot.exe connect for real",
+        "Detail":  "examples/ping_bot.cpp still just prints the version. Point it at get_gateway() + GatewayClient and have it print the live heartbeat_interval. An exe you can double-click and watch talk to Discord.",
+        "Rarity":  "Uncommon",
+        "Minutes":  20,
+        "Tags":  [
+                     "gateway",
+                     "live"
+                 ],
+        "Done":  false
+    },
+    {
+        "Id":  "ws-control-frames",
+        "Title":  "Handle close and ping opcodes in ReadMessage",
+        "Detail":  "FIN and opcode are decoded then thrown away (MSVC even warns about it). Route opcode 0x8 (close) to a clean shutdown, 0x9 (ping) to a pong, and only return payloads for 0x1 text. The heartbeat rung needs this.",
+        "Rarity":  "Epic",
+        "Minutes":  25,
+        "Tags":  [
+                     "ws",
+                     "protocol"
+                 ],
+        "Done":  false
+    },
+    {
+        "Id":  "ws-send",
+        "Title":  "Write WebSocketClient::Send with client-side masking",
+        "Detail":  "Client-to-server frames MUST be masked. Build the header, generate a 4-byte key, XOR the payload, write it. This is the gate to everything interactive.",
+        "Rarity":  "Legendary",
+        "Minutes":  40,
+        "Tags":  [
+                     "ws",
+                     "protocol"
+                 ],
+        "Done":  false
+    },
+    {
+        "Id":  "gw-heartbeat",
+        "Title":  "BOSS: the heartbeat loop",
+        "Detail":  "Send op 1 every heartbeat_interval, track the last sequence number, log op 11 ACKs. Read-loop and heartbeat-loop run concurrently and cancel together. This is the co_spawn / parallel_group rung.",
+        "Rarity":  "Legendary",
+        "Minutes":  45,
+        "Tags":  [
+                     "gateway",
+                     "async"
+                 ],
+        "Done":  false
+    },
+    {
+        "Id":  "gw-identify",
+        "Title":  "BOSS: IDENTIFY and catch a READY",
+        "Detail":  "Send op 2 with the token and intents, then read the op 0 READY dispatch and pull out session_id plus the resume url. This is the moment the library becomes an actual bot.",
+        "Rarity":  "Legendary",
+        "Minutes":  45,
+        "Tags":  [
+                     "gateway",
+                     "live"
+                 ],
+        "Done":  false
+    }
+]

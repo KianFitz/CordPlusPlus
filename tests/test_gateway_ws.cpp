@@ -102,7 +102,7 @@
 
 #if CORDPP_HAVE_GATEWAY_WS
 
-TEST_CASE("Gateway WS: connect and receive a Hello with a positive heartbeat interval",
+TEST_CASE("GatewayWS: connect and receive a Hello with a positive heartbeat interval",
           "[GatewayWS][integration][async]") {
     if (std::getenv("CORDPP_RUN_NETWORK_TESTS") == nullptr) {
         SUCCEED("live network test skipped; set CORDPP_RUN_NETWORK_TESTS=1 to hit the gateway");
@@ -122,7 +122,7 @@ TEST_CASE("Gateway WS: connect and receive a Hello with a positive heartbeat int
 
 #else // !CORDPP_HAVE_GATEWAY_WS
 
-TEST_CASE("Gateway WS: not implemented yet", "[GatewayWS][integration][async]") {
+TEST_CASE("GatewayWS: not implemented yet", "[GatewayWS][integration][async]") {
     FAIL("create include/cordpp/Gateway/GatewayClient.h defining cordpp::Hello and "
          "cordpp::GatewayClient (constructed with the wss url; Hello Connect()) "
          "to satisfy the contract at the top of this file");

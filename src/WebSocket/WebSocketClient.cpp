@@ -39,7 +39,18 @@ namespace cordpp
         co_await m_socket.value().async_handshake(asio::ssl::stream<asio::ip::tcp::socket>::client, asio::use_awaitable);
 
         unsigned char nonce[16];
-        int wsKey = RAND_bytes(nonce, sizeof(nonce));
+        int wsKeyGenerated = RAND_bytes(nonce, sizeof(nonce));
+
+        if (wsKeyGenerated != 1)
+            throw std::runtime_error("Unable to generate Sec-WebSocket-Key");
+
+        // Need an extra byte for the /NUL 
+        unsigned char nonceEncodedBytes[25];
+        size_t encodedBytes = EVP_EncodeBlock(nonceEncodedBytes, nonce, sizeof(nonce));
+        if (!encodedBytes)
+            throw std::runtime_error("Unable to encode Sec-WebSocket-Key");
+
+        std::string nonceEncoded = std::string(reinterpret_cast<const char*>(nonceEncodedBytes), encodedBytes);
 
         asio::streambuf requestBuf;
         std::ostream request_stream(&requestBuf);
@@ -47,7 +58,7 @@ namespace cordpp
         request_stream << "GET " << endpointPath << " HTTP/1.1" << "\r\n";
         request_stream << "Host: " << host << "\r\n";
         request_stream << "User-Agent: DiscordBot (https://github.com/KianFitz/CordPlusPlus, 1.0)" << "\r\n";
-        request_stream << "Sec-WebSocket-Key: " << wsKey << "\r\n";
+        request_stream << "Sec-WebSocket-Key: " << nonceEncoded << "\r\n";
         request_stream << "Sec-WebSocket-Version: " << "13" << "\r\n";
         request_stream << "Upgrade: websocket" << "\r\n";
         request_stream << "Connection: Upgrade" << "\r\n\r\n";
@@ -134,9 +145,6 @@ namespace cordpp
 
         co_await asio::async_read(m_socket.value(), asio::buffer(data), asio::transfer_exactly(data.size()), asio::use_awaitable);
         co_return std::string(data.begin(), data.end());
-        // TODO(you): read and decode one WebSocket frame (FIN/opcode byte + the
-        // 7/16/64-bit length; server->client frames are NOT masked) and return
-        // its text payload.
     }
 
     Task<uint32> WebSocketClient::ReadMask()

@@ -16,3 +16,7 @@ CMakeUserPresets.json
 # OS
 Thumbs.db
 .DS_Store
+
+# CordQuest: personal progress + machine-specific app paths
+/tools/quest/state.json
+/tools/quest/config.json
